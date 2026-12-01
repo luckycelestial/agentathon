@@ -215,7 +215,10 @@ export default function AgentCoreCanvas({ scrollProgressRef, mood }: AgentCoreCa
 
     const targetColor = new THREE.Color(MOOD_COLORS[moodRef.current]);
     const currentAccent = new THREE.Color(MOOD_COLORS[moodRef.current]);
+    const baseSecondary = new THREE.Color("#d4ff00");
     const secondaryColor = new THREE.Color("#d4ff00");
+    const deepCrimson = new THREE.Color("#ff0a2b");
+    const crimsonGlow = new THREE.Color("#ff2e4c");
 
     // 1. Lusion liquid shader core (scaled geometry resolution for mobile)
     const coreGeo = new THREE.IcosahedronGeometry(1.32, isMobile ? 16 : 36);
@@ -421,10 +424,12 @@ export default function AgentCoreCanvas({ scrollProgressRef, mood }: AgentCoreCa
 
     const renderFrame = (elapsed: number) => {
       const scroll = scrollProgressRef.current;
+      const redProgress = Math.min(1, Math.pow(scroll, 0.85));
 
       pointerSmooth.lerp(pointerTarget, 0.06);
-      targetColor.set(MOOD_COLORS[moodRef.current]);
-      currentAccent.lerp(targetColor, 0.045);
+      targetColor.set(MOOD_COLORS[moodRef.current]).lerp(deepCrimson, redProgress);
+      currentAccent.lerp(targetColor, 0.08);
+      secondaryColor.copy(baseSecondary).lerp(crimsonGlow, redProgress);
 
       coreMat.uniforms.uTime.value = elapsed;
       coreMat.uniforms.uPointer.value.copy(pointerSmooth);
@@ -453,6 +458,8 @@ export default function AgentCoreCanvas({ scrollProgressRef, mood }: AgentCoreCa
       cageLines.scale.setScalar(1 + Math.sin(scroll * Math.PI * 2) * 0.09);
       cageMat.color.copy(currentAccent);
 
+      ringMat1.color.copy(currentAccent);
+      ringMat2.color.copy(secondaryColor);
       ring1.rotation.z = elapsed * 0.2;
       ring2.rotation.y = -elapsed * 0.16;
 
